@@ -2,6 +2,22 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## Connecting to the deployed API
+
+Set `VITE_API_URL` in the Vercel project's environment variables to the Railway
+public API origin, for example `https://your-service.up.railway.app`. Do not add
+`/api` or a trailing slash. Redeploy the frontend after changing this variable.
+
+In Railway, set:
+
+- `CORS_ALLOWED_ORIGINS` to the frontend origin, e.g. `https://your-app.vercel.app`.
+  Add each custom Vercel domain as a comma-separated origin if you use one.
+- `ALLOWED_HOSTS` to the Railway hostname, e.g. `your-service.up.railway.app`
+  (hostnames only; no `https://`).
+- `DEBUG` to `False`.
+
+The local API URL remains `http://127.0.0.1:8000` when `VITE_API_URL` is unset.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

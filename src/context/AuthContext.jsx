@@ -12,6 +12,7 @@
  */
 
 import { createContext, useContext, useState, useEffect } from 'react';
+import { API_BASE_URL } from '../api';
 
 // The context object
 const AuthContext = createContext(null);
@@ -31,7 +32,7 @@ export function AuthProvider({ children }) {
 
   // Login: calls the DRF JWT endpoint, stores tokens + user info
   async function login(username, password) {
-    const response = await fetch('http://127.0.0.1:8000/api/accounts/login/', {
+    const response = await fetch(`${API_BASE_URL}/accounts/login/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
@@ -49,7 +50,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem('refresh', refresh);
 
     // Fetch current user profile
-    const profileRes = await fetch('http://127.0.0.1:8000/api/accounts/users/me/', {
+    const profileRes = await fetch(`${API_BASE_URL}/accounts/users/me/`, {
       headers: { Authorization: `Bearer ${access}` },
     });
     const profile = await profileRes.json();

@@ -6,7 +6,8 @@
  *        const data = await api.get('/appointments/');
  */
 
-const BASE_URL = 'http://127.0.0.1:8000/api';
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+export const API_BASE_URL = `${API_ORIGIN}/api`;
 
 // Helper: get stored JWT access token
 function getToken() {
@@ -33,7 +34,7 @@ async function request(method, path, body = null, isFormData = false) {
     options.body = isFormData ? body : JSON.stringify(body);
   }
 
-  const response = await fetch(`${BASE_URL}${path}`, options);
+  const response = await fetch(`${API_BASE_URL}${path}`, options);
 
   // Parse JSON (or return empty on 204)
   if (response.status === 204) return null;
