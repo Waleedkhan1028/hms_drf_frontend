@@ -14,6 +14,13 @@ export interface RegisterRequest {
   role: Extract<UserRole, 'PATIENT' | 'DOCTOR'>;
 }
 
+export interface StaffCreateRequest {
+  username: string;
+  email: string;
+  password: string;
+  role: UserRole;
+}
+
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     login: builder.mutation<{ tokens: AuthTokens; user: User }, LoginRequest>({
@@ -75,6 +82,26 @@ export const authApi = baseApi.injectEndpoints({
         }
       },
     }),
+
+    getStaff: builder.query<User[], void>({
+      query: () => '/accounts/users/staff/',
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.map(({ id }) => ({ type: 'User' as const, id })),
+              { type: 'User', id: 'STAFF_LIST' },
+            ]
+          : [{ type: 'User', id: 'STAFF_LIST' }],
+    }),
+
+    createStaff: builder.mutation<User, StaffCreateRequest>({
+      query: (body) => ({
+        url: '/accounts/users/staff/',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [{ type: 'User', id: 'STAFF_LIST' }, 'Doctor'],
+    }),
   }),
 });
 
@@ -83,4 +110,6 @@ export const {
   useRegisterMutation,
   useGetMeQuery,
   useUpdateMeMutation,
+  useGetStaffQuery,
+  useCreateStaffMutation,
 } = authApi;

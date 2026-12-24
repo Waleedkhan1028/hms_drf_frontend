@@ -83,7 +83,7 @@ function getMedicineStatus(m: Medicine): 'EXPIRED' | 'LOW_STOCK' | 'IN_STOCK' {
 export default function PharmacyPage() {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
-  const canManage = user?.role === 'ADMIN' || user?.role === 'DOCTOR';
+  const canManage = user?.role === 'ADMIN' || user?.role === 'PHARMACIST';
   const isAdmin = user?.role === 'ADMIN';
 
   const [tab, setTab] = useState<'inventory' | 'sales'>('inventory');

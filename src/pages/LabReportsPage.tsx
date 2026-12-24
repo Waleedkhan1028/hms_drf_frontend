@@ -60,7 +60,7 @@ type CreateReportFormValues = z.infer<typeof createReportSchema>;
 export default function LabReportsPage() {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
-  const canManage = user?.role === 'DOCTOR' || user?.role === 'ADMIN';
+  const canManageLab = user?.role === 'LAB_TECH' || user?.role === 'ADMIN';
   const isAdmin = user?.role === 'ADMIN';
 
   const [statusTab, setStatusTab] = useState<'ALL' | 'PENDING' | 'COMPLETED'>('ALL');
@@ -85,7 +85,9 @@ export default function LabReportsPage() {
     error: reportsError,
     refetch: refetchReports,
   } = useGetLabReportsQuery();
-  const { data: tests = [], isLoading: loadingTests } = useGetLabTestsQuery();
+  const { data: tests = [], isLoading: loadingTests } = useGetLabTestsQuery(undefined, {
+    skip: !canManageLab,
+  });
   const { data: appointments = [] } = useGetAppointmentsQuery(undefined, {
     skip: !createReportOpen,
   });
@@ -318,7 +320,7 @@ export default function LabReportsPage() {
               Download
             </Button>
           )}
-          {canManage && (
+          {canManageLab && (
             <Button
               size="small"
               variant="outlined"
@@ -341,7 +343,7 @@ export default function LabReportsPage() {
         title="Lab Diagnostics & Reports"
         subtitle="Track lab orders, enter clinical findings, and manage available lab tests"
         actions={
-          canManage ? (
+          canManageLab ? (
             <>
               <Button
                 variant="outlined"
@@ -350,13 +352,15 @@ export default function LabReportsPage() {
               >
                 Manage Test Catalog
               </Button>
-              <Button
-                variant="contained"
-                startIcon={<Plus size={16} />}
-                onClick={openCreateReport}
-              >
-                Create Report
-              </Button>
+              {isAdmin && (
+                <Button
+                  variant="contained"
+                  startIcon={<Plus size={16} />}
+                  onClick={openCreateReport}
+                >
+                  Create Report
+                </Button>
+              )}
             </>
           ) : undefined
         }

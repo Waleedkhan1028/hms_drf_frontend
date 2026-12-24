@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   Pill,
+  ShieldCheck,
   Stethoscope,
   Users,
 } from 'lucide-react';
@@ -34,5 +35,7 @@ export function NavIcon({
       return <FlaskConical size={size} />;
     case 'chat':
       return <MessageSquare size={size} />;
+    case 'staff':
+      return <ShieldCheck size={size} />;
   }
 }
