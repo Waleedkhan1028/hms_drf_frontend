@@ -24,14 +24,21 @@ export default function NotificationMenu() {
   const user = useAppSelector((state) => state.auth.user);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
+  const role = user?.role;
+  const canSeeAppointments =
+    role === 'ADMIN' || role === 'DOCTOR' || role === 'PATIENT';
+  const canSeeLabs =
+    role === 'ADMIN' || role === 'DOCTOR' || role === 'PATIENT' || role === 'LAB_TECH';
+  const canSeePharmacy = role === 'ADMIN' || role === 'PHARMACIST';
+
   const { data: appointments = [] } = useGetAppointmentsQuery(undefined, {
-    skip: !user,
+    skip: !user || !canSeeAppointments,
   });
   const { data: labReports = [] } = useGetLabReportsQuery(undefined, {
-    skip: !user,
+    skip: !user || !canSeeLabs,
   });
   const { data: medicines = [] } = useGetMedicinesQuery(undefined, {
-    skip: !user || user.role === 'PATIENT',
+    skip: !user || !canSeePharmacy,
   });
 
   const alerts = useMemo(() => {
@@ -43,29 +50,33 @@ export default function NotificationMenu() {
       type: 'appt' | 'lab' | 'stock';
     }> = [];
 
-    const pendingAppts = appointments.filter((a) => a.status === 'PENDING').length;
-    if (pendingAppts > 0) {
-      items.push({
-        id: 'pending-appts',
-        title: `${pendingAppts} Pending Appointment${pendingAppts > 1 ? 's' : ''}`,
-        subtitle: 'Awaiting confirmation or review',
-        path: '/appointments',
-        type: 'appt',
-      });
+    if (canSeeAppointments) {
+      const pendingAppts = appointments.filter((a) => a.status === 'PENDING').length;
+      if (pendingAppts > 0) {
+        items.push({
+          id: 'pending-appts',
+          title: `${pendingAppts} Pending Appointment${pendingAppts > 1 ? 's' : ''}`,
+          subtitle: 'Awaiting confirmation or review',
+          path: '/appointments',
+          type: 'appt',
+        });
+      }
     }
 
-    const pendingLabs = labReports.filter((r) => r.status === 'PENDING').length;
-    if (pendingLabs > 0) {
-      items.push({
-        id: 'pending-labs',
-        title: `${pendingLabs} Pending Lab Report${pendingLabs > 1 ? 's' : ''}`,
-        subtitle: 'Results not yet completed',
-        path: '/lab',
-        type: 'lab',
-      });
+    if (canSeeLabs) {
+      const pendingLabs = labReports.filter((r) => r.status === 'PENDING').length;
+      if (pendingLabs > 0) {
+        items.push({
+          id: 'pending-labs',
+          title: `${pendingLabs} Pending Lab Report${pendingLabs > 1 ? 's' : ''}`,
+          subtitle: 'Results not yet completed',
+          path: role === 'DOCTOR' ? '/appointments' : '/lab',
+          type: 'lab',
+        });
+      }
     }
 
-    if (user?.role === 'ADMIN' || user?.role === 'DOCTOR') {
+    if (canSeePharmacy) {
       const stockIssues = medicines.filter(
         (m) => isMedicineExpired(m.expiry_date) || isMedicineLowStock(m.stock)
       ).length;
@@ -81,7 +92,15 @@ export default function NotificationMenu() {
     }
 
     return items;
-  }, [appointments, labReports, medicines, user?.role]);
+  }, [
+    appointments,
+    labReports,
+    medicines,
+    canSeeAppointments,
+    canSeeLabs,
+    canSeePharmacy,
+    role,
+  ]);
 
   return (
     <>

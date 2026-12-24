@@ -14,6 +14,7 @@ const PrescriptionsPage = lazy(() => import('./pages/PrescriptionsPage'));
 const PharmacyPage = lazy(() => import('./pages/PharmacyPage'));
 const LabReportsPage = lazy(() => import('./pages/LabReportsPage'));
 const ChatPage = lazy(() => import('./pages/ChatPage'));
+const StaffPage = lazy(() => import('./pages/StaffPage'));
 
 export default function App() {
   return (
@@ -36,7 +37,7 @@ export default function App() {
           <Route
             path="/appointments"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ADMIN', 'DOCTOR', 'PATIENT']}>
                 <AppointmentsPage />
               </ProtectedRoute>
             }
@@ -52,7 +53,7 @@ export default function App() {
           <Route
             path="/doctors"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ADMIN', 'DOCTOR', 'PATIENT']}>
                 <DoctorsPage />
               </ProtectedRoute>
             }
@@ -60,7 +61,7 @@ export default function App() {
           <Route
             path="/prescriptions"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ADMIN', 'DOCTOR', 'PATIENT', 'PHARMACIST']}>
                 <PrescriptionsPage />
               </ProtectedRoute>
             }
@@ -68,7 +69,7 @@ export default function App() {
           <Route
             path="/pharmacy"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ADMIN', 'PHARMACIST']}>
                 <PharmacyPage />
               </ProtectedRoute>
             }
@@ -76,7 +77,7 @@ export default function App() {
           <Route
             path="/lab"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['ADMIN', 'LAB_TECH', 'PATIENT']}>
                 <LabReportsPage />
               </ProtectedRoute>
             }
@@ -86,6 +87,14 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['DOCTOR', 'PATIENT']}>
                 <ChatPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/staff"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <StaffPage />
               </ProtectedRoute>
             }
           />

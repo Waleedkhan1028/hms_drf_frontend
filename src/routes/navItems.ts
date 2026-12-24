@@ -11,7 +11,8 @@ export interface NavItem {
     | 'prescriptions'
     | 'pharmacy'
     | 'lab'
-    | 'chat';
+    | 'chat'
+    | 'staff';
   roles: UserRole[];
 }
 
@@ -20,7 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Dashboard',
     path: '/dashboard',
     iconName: 'dashboard',
-    roles: ['ADMIN', 'DOCTOR', 'PATIENT'],
+    roles: ['ADMIN', 'DOCTOR', 'PATIENT', 'PHARMACIST', 'LAB_TECH'],
   },
   {
     label: 'Appointments',
@@ -44,24 +45,30 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Prescriptions',
     path: '/prescriptions',
     iconName: 'prescriptions',
-    roles: ['ADMIN', 'DOCTOR', 'PATIENT'],
+    roles: ['ADMIN', 'DOCTOR', 'PATIENT', 'PHARMACIST'],
   },
   {
     label: 'Pharmacy',
     path: '/pharmacy',
     iconName: 'pharmacy',
-    roles: ['ADMIN', 'DOCTOR', 'PATIENT'],
+    roles: ['ADMIN', 'PHARMACIST'],
   },
   {
     label: 'Lab Reports',
     path: '/lab',
     iconName: 'lab',
-    roles: ['ADMIN', 'DOCTOR', 'PATIENT'],
+    roles: ['ADMIN', 'LAB_TECH', 'PATIENT'],
   },
   {
     label: 'Chat',
     path: '/chat',
     iconName: 'chat',
     roles: ['DOCTOR', 'PATIENT'],
+  },
+  {
+    label: 'Staff Accounts',
+    path: '/staff',
+    iconName: 'staff',
+    roles: ['ADMIN'],
   },
 ];
